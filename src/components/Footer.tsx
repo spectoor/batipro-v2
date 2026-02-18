@@ -1,5 +1,6 @@
 import { Phone, Mail, MapPin, Facebook, Instagram, HardHat } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
+import Image from "next/image";
 
 export default function Footer() {
   return (
@@ -10,8 +11,8 @@ export default function Footer() {
           {/* Brand */}
           <div>
             <div className="flex items-center gap-2.5 mb-4">
-              <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center">
-                <HardHat className="text-white" size={24} />
+              <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center">
+                <Image src="/assets/logo-icone.png" alt="Batipro & Co" width={24} height={24} />
               </div>
               <div>
                 <span className="font-extrabold text-xl">Batipro</span>
@@ -72,9 +73,6 @@ export default function Footer() {
                 </a>
               ))}
             </div>
-            <h4 className="font-semibold text-sm mb-2 text-gray-300">Horaires</h4>
-            <p className="text-sm text-gray-400">Lun - Sam : 7h30 - 17h30</p>
-            <p className="text-sm text-gray-400">Dimanche : Fermé</p>
           </div>
         </div>
 

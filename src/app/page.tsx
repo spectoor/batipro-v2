@@ -58,9 +58,49 @@ const engagements = [
   { icon: <HardHat size={22} />, title: "Expertise locale", desc: "Plus de 10 ans d'expérience sur le marché comorien" },
 ];
 
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  name: "Batipro & Co",
+  description:
+    "Vente et livraison de matériaux de construction en Grande Comore. Ciment, fer, sable, graviers, agglos, bois.",
+  url: "https://www.batiproandco.com",
+  logo: "https://www.batiproandco.com/assets/logo-batipro.png",
+  image: "https://www.batiproandco.com/assets/logo-batipro.png",
+  telephone: "+269 349 60 65",
+  email: "contact@batiproandco.com",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "En face Ligue Arabe",
+    addressLocality: "Moroni",
+    addressRegion: "Grande Comore",
+    addressCountry: "KM",
+  },
+  geo: {
+    "@type": "GeoCoordinates",
+    latitude: -11.7172,
+    longitude: 43.2473,
+  },
+  openingHoursSpecification: {
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+    opens: "07:00",
+    closes: "18:00",
+  },
+  priceRange: "€€",
+  areaServed: {
+    "@type": "Place",
+    name: "Grande Comore",
+  },
+};
+
 export default function Home() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {/* ========== HERO ========== */}
       <section className="hero-gradient text-white relative overflow-hidden">
         <div

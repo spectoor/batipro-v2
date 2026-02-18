@@ -1,0 +1,21 @@
+{
+  "name": "Batipro & Co — Matériaux de construction",
+  "short_name": "Batipro",
+  "description": "Vente et livraison de matériaux de construction en Grande Comore.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#FF5F00",
+  "icons": [
+    {
+      "src": "/web-app-manifest-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/web-app-manifest-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
