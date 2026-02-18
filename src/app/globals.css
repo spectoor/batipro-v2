@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@plugin "tailwindcss-animate";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --color-primary: #FF5F00;
+  --color-primary-dark: #E05500;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #FF8C00;
+  --color-accent: #FFC300;
+  --color-accent-light: #FFD400;
+  --color-accent-foreground: #1a1a1a;
+  --color-dark: #1a1a1a;
+  --color-gray-warm: #f7f5f2;
+  --color-gray-medium: #e8e4df;
+  --color-background: #ffffff;
+  --color-foreground: #1a1a1a;
+  --color-muted: #f7f5f2;
+  --color-muted-foreground: #6b7280;
+  --color-border: #e5e7eb;
+  --color-ring: #FF5F00;
+  --color-destructive: #ef4444;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+  --animate-fade-in: fade-in 1s ease-out both;
+
+  @keyframes accordion-down {
+    from { height: 0; }
+    to { height: var(--radix-accordion-content-height); }
+  }
+  @keyframes accordion-up {
+    from { height: var(--radix-accordion-content-height); }
+    to { height: 0; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+/* Construction stripe */
+.construction-stripe {
+  background: repeating-linear-gradient(
+    -45deg,
+    #FFD400,
+    #FFD400 10px,
+    #1a1a1a 10px,
+    #1a1a1a 20px
+  );
+  height: 8px;
+}
+
+/* Hero gradient */
+.hero-gradient {
+  background: linear-gradient(135deg, #FF5F00 0%, #FF8C00 30%, #FFC300 70%, #FFD400 100%);
+}
+
+/* Card hover */
+.product-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(255, 95, 0, 0.15);
+}
+
+/* Number input spinners */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  opacity: 1;
+  height: 32px;
+}
+
+@media print {
+  .no-print { display: none !important; }
+}
