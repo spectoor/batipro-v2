@@ -31,9 +31,6 @@ export default function Footer() {
               <a href="tel:+2693496065" className="flex items-center gap-2.5 hover:text-primary transition-colors">
                 <Phone size={16} className="text-primary flex-shrink-0" /> Comores : +269 349 60 65
               </a>
-              <a href="tel:+2694822043" className="flex items-center gap-2.5 hover:text-primary transition-colors">
-                <Phone size={16} className="text-primary flex-shrink-0" /> Comores : +269 482 20 43
-              </a>
               <a href="tel:+33614443557" className="flex items-center gap-2.5 hover:text-primary transition-colors">
                 <Phone size={16} className="text-primary flex-shrink-0" /> France : 06 14 44 35 57
               </a>

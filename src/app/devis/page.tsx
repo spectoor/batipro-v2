@@ -1,10 +1,10 @@
 "use client";
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import Link from "next/link";
-import { allQuoteProducts, regions } from "@/data/products";
+import type { QuoteProduct, ProductData } from "@/data/products";
 import {
   ChevronRight, Plus, Minus, Trash2, FileDown, Send,
-  Calculator, ShoppingCart,
+  Calculator, ShoppingCart, Loader2, AlertCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -18,15 +18,104 @@ interface QuoteLine {
   quantity: number;
 }
 
-const categories = [...new Set(allQuoteProducts.map((p) => p.category))];
-
 export default function DevisPage() {
+  const [data, setData] = useState<ProductData | null>(null);
+  const [loading, setLoading] = useState(true);
   const [lines, setLines] = useState<QuoteLine[]>([]);
   const [clientName, setClientName] = useState("");
   const [clientPhone, setClientPhone] = useState("");
   const [clientRegion, setClientRegion] = useState("");
   const [filterCat, setFilterCat] = useState<string>("all");
   const [showCart, setShowCart] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/products")
+      .then((res) => res.json())
+      .then((d: ProductData) => {
+        setData(d);
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
+  }, []);
+
+  const allQuoteProducts = data?.allQuoteProducts ?? [];
+  const regions = data?.regions ?? [];
+
+  const canConfigure = clientName.trim() !== "" && clientRegion !== "";
+
+  // Warn before leaving if cart has items (reload / close tab)
+  useEffect(() => {
+    const handler = (e: BeforeUnloadEvent) => {
+      if (lines.length > 0) {
+        e.preventDefault();
+      }
+    };
+    window.addEventListener("beforeunload", handler);
+    return () => window.removeEventListener("beforeunload", handler);
+  }, [lines.length]);
+
+  // Warn on browser back button
+  useEffect(() => {
+    if (lines.length === 0) return;
+    window.history.pushState({ devis: true }, "");
+    const onPopState = () => {
+      if (window.confirm("Vous avez un devis en cours. Voulez-vous vraiment quitter cette page ?")) {
+        window.history.back();
+      } else {
+        window.history.pushState({ devis: true }, "");
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [lines.length > 0]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Warn on client-side link clicks (Next.js <Link>)
+  useEffect(() => {
+    if (lines.length === 0) return;
+    const onClick = (e: MouseEvent) => {
+      const anchor = (e.target as HTMLElement).closest("a");
+      if (!anchor || !anchor.href) return;
+      const url = new URL(anchor.href, window.location.origin);
+      if (url.origin !== window.location.origin) return;
+      if (url.pathname === window.location.pathname) return;
+      if (!window.confirm("Vous avez un devis en cours. Voulez-vous vraiment quitter cette page ?")) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [lines.length > 0]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Derive region-specific prices
+  const regionProducts = useMemo(() => {
+    if (!clientRegion || !data) return allQuoteProducts;
+    return allQuoteProducts.map((p) => {
+      if (p.id === "sable") {
+        const entry = data.sable8m3.find((s) => s.designation === clientRegion);
+        if (entry) return { ...p, prixEUR: entry.prixEUR };
+      }
+      if (p.id === "graviers") {
+        const entry = data.graviers8m3.find((g) => g.designation === clientRegion);
+        if (entry) return { ...p, prixEUR: entry.prixEUR };
+      }
+      if (p.id === "agglos-de-10") {
+        const entry = data.agglosLivraisons.find((a) => a.designation === clientRegion);
+        if (entry) return { ...p, prixEUR: entry.agglo10EUR };
+      }
+      if (p.id === "agglos-de-15") {
+        const entry = data.agglosLivraisons.find((a) => a.designation === clientRegion);
+        if (entry) return { ...p, prixEUR: entry.agglo15EUR };
+      }
+      if (p.id === "agglos-de-20") {
+        const entry = data.agglosLivraisons.find((a) => a.designation === clientRegion);
+        if (entry) return { ...p, prixEUR: entry.agglo20EUR };
+      }
+      return p;
+    });
+  }, [allQuoteProducts, clientRegion, data]);
+
+  const categories = useMemo(() => [...new Set(regionProducts.map((p) => p.category))], [regionProducts]);
 
   const addProduct = useCallback((productId: string) => {
     setLines((prev) => {
@@ -52,15 +141,15 @@ export default function DevisPage() {
 
   const total = useMemo(() => {
     return lines.reduce((sum, l) => {
-      const product = allQuoteProducts.find((p) => p.id === l.productId);
+      const product = regionProducts.find((p) => p.id === l.productId);
       return sum + (product ? product.prixEUR * l.quantity : 0);
     }, 0);
-  }, [lines]);
+  }, [lines, regionProducts]);
 
   const lineCount = lines.reduce((s, l) => s + l.quantity, 0);
 
   const filteredProducts =
-    filterCat === "all" ? allQuoteProducts : allQuoteProducts.filter((p) => p.category === filterCat);
+    filterCat === "all" ? regionProducts : regionProducts.filter((p) => p.category === filterCat);
 
   const getQty = (id: string) => lines.find((l) => l.productId === id)?.quantity || 0;
 
@@ -85,7 +174,7 @@ export default function DevisPage() {
     doc.setTextColor(100, 100, 100);
     doc.setFontSize(8);
     doc.text("En face Ligue Arabe, Moroni, Grande Comore", 15, 42);
-    doc.text("Tel: +269 349 60 65 / +269 482 20 43 | France: 06 14 44 35 57", 15, 47);
+    doc.text("Tel: +269 349 60 65 | France: 06 14 44 35 57", 15, 47);
     doc.text("Email: contact@batiproandco.com", 15, 52);
 
     doc.setFillColor(245, 245, 245);
@@ -96,7 +185,7 @@ export default function DevisPage() {
     doc.text(`Devis N° ${ref}`, 125, 45);
     doc.setFont("helvetica", "normal");
     doc.text(`Date: ${dateStr}`, 125, 51);
-    doc.text("Validité: 30 jours", 125, 57);
+    doc.text("Validité: 10 jours", 125, 57);
 
     doc.setFontSize(10);
     doc.setFont("helvetica", "bold");
@@ -110,7 +199,7 @@ export default function DevisPage() {
     doc.text(clientRegion || "", 15, 84);
 
     const tableData = lines.map((l) => {
-      const p = allQuoteProducts.find((pr) => pr.id === l.productId)!;
+      const p = regionProducts.find((pr) => pr.id === l.productId)!;
       return [p.name, p.unite, l.quantity.toString(), formatEUR(p.prixEUR), formatEUR(p.prixEUR * l.quantity)];
     });
 
@@ -165,7 +254,7 @@ export default function DevisPage() {
     msg += `Région: ${clientRegion || "Non renseignée"}\n\n`;
     msg += `*Détail du devis:*\n`;
     lines.forEach((l) => {
-      const p = allQuoteProducts.find((pr) => pr.id === l.productId)!;
+      const p = regionProducts.find((pr) => pr.id === l.productId)!;
       msg += `- ${p.name} x${l.quantity} = ${formatEUR(p.prixEUR * l.quantity)}\n`;
     });
     msg += `\n*TOTAL: ${formatEUR(total)}*`;
@@ -193,133 +282,181 @@ export default function DevisPage() {
       </section>
 
       <section className="max-w-7xl mx-auto px-4 py-6 md:py-10">
-        {/* Client info */}
-        <Card className="mb-6 border-0 bg-muted shadow-none">
-          <CardContent className="p-4 md:p-6">
-            <h2 className="font-bold text-lg mb-4">Vos informations</h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <Input placeholder="Votre nom" value={clientName} onChange={(e) => setClientName(e.target.value)} />
-              <Input type="tel" placeholder="Votre téléphone" value={clientPhone} onChange={(e) => setClientPhone(e.target.value)} />
-              <select
-                value={clientRegion}
-                onChange={(e) => setClientRegion(e.target.value)}
-                className="flex h-10 w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:border-primary"
-              >
-                <option value="">Région de livraison</option>
-                {regions.map((r) => <option key={r} value={r}>{r}</option>)}
-              </select>
-            </div>
-          </CardContent>
-        </Card>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Product selector */}
-          <div className="lg:col-span-2">
-            {/* Category filter */}
-            <div className="flex overflow-x-auto gap-2 mb-4 pb-1">
-              <Badge
-                variant={filterCat === "all" ? "default" : "outline"}
-                className="cursor-pointer whitespace-nowrap"
-                onClick={() => setFilterCat("all")}
-              >
-                Tous
-              </Badge>
-              {categories.map((c) => (
-                <Badge
-                  key={c}
-                  variant={filterCat === c ? "default" : "outline"}
-                  className="cursor-pointer whitespace-nowrap"
-                  onClick={() => setFilterCat(c)}
-                >
-                  {c}
-                </Badge>
-              ))}
-            </div>
-
-            {/* Product grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {filteredProducts.map((p) => {
-                const qty = getQty(p.id);
-                return (
-                  <Card
-                    key={p.id}
-                    className={`product-card ${qty > 0 ? "border-primary bg-primary/5 shadow-md" : "border-border"}`}
-                  >
-                    <CardContent className="p-4">
-                      <span className="text-[10px] font-semibold text-muted-foreground uppercase">{p.category}</span>
-                      <h3 className="font-bold text-sm mt-0.5">{p.name}</h3>
-                      <p className="text-primary font-bold text-lg mt-1">
-                        {formatEUR(p.prixEUR)}
-                        <span className="text-xs text-muted-foreground font-normal"> / {p.unite}</span>
-                      </p>
-                      <div className="mt-3">
-                        {qty === 0 ? (
-                          <Button size="sm" className="w-full" onClick={() => addProduct(p.id)}>
-                            <Plus size={16} /> Ajouter
-                          </Button>
-                        ) : (
-                          <div className="flex items-center gap-2">
-                            <Button variant="ghost" size="icon" className="h-9 w-9 bg-muted" onClick={() => updateQty(p.id, qty - 1)}>
-                              <Minus size={16} />
-                            </Button>
-                            <Input
-                              type="number"
-                              min={0}
-                              value={qty}
-                              onChange={(e) => updateQty(p.id, parseInt(e.target.value) || 0)}
-                              className="text-center font-bold h-9"
-                            />
-                            <Button size="icon" className="h-9 w-9" onClick={() => updateQty(p.id, qty + 1)}>
-                              <Plus size={16} />
-                            </Button>
-                          </div>
-                        )}
-                      </div>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
+        {loading ? (
+          <div className="flex flex-col items-center justify-center py-20 gap-4">
+            <Loader2 size={32} className="animate-spin text-primary" />
+            <p className="text-muted-foreground text-sm">Chargement des produits...</p>
           </div>
+        ) : (
+          <>
+            {/* Client info */}
+            <Card className="mb-6 border-0 bg-muted shadow-none">
+              <CardContent className="p-4 md:p-6">
+                <h2 className="font-bold text-lg mb-4">Vos informations</h2>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div>
+                    <label className="text-sm font-medium mb-1.5 block">
+                      Votre nom <span className="text-red-500">*</span>
+                    </label>
+                    <Input placeholder="Votre nom" value={clientName} onChange={(e) => setClientName(e.target.value)} />
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium mb-1.5 block">Votre téléphone</label>
+                    <Input type="tel" placeholder="Votre téléphone" value={clientPhone} onChange={(e) => setClientPhone(e.target.value)} />
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium mb-1.5 block">
+                      Région de livraison <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      value={clientRegion}
+                      onChange={(e) => setClientRegion(e.target.value)}
+                      className="flex h-10 w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:border-primary"
+                    >
+                      <option value="">Sélectionnez une région</option>
+                      {regions.map((r) => <option key={r} value={r}>{r}</option>)}
+                    </select>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
 
-          {/* Cart — desktop */}
-          <div className="hidden lg:block">
-            <div className="sticky top-20">
-              <CartSummary lines={lines} total={total} onRemove={removeLine} onUpdateQty={updateQty} onDownloadPDF={generatePDF} onSendWhatsApp={sendWhatsApp} />
-            </div>
-          </div>
-        </div>
-
-        {/* Mobile floating cart */}
-        {lines.length > 0 && (
-          <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t shadow-2xl p-4 z-50">
-            {!showCart ? (
-              <Button size="lg" className="w-full" onClick={() => setShowCart(true)}>
-                <ShoppingCart size={20} />
-                Voir mon devis ({lineCount} article{lineCount > 1 ? "s" : ""}) — {formatEUR(total)}
-              </Button>
+            {!canConfigure ? (
+              <div className="flex items-center gap-3 bg-orange-50 border border-orange-200 rounded-xl p-4 text-orange-800">
+                <AlertCircle size={20} className="shrink-0" />
+                <p className="text-sm">Veuillez renseigner votre <strong>nom</strong> et votre <strong>région de livraison</strong> pour accéder au configurateur de devis.</p>
+              </div>
             ) : (
-              <div>
-                <button onClick={() => setShowCart(false)} className="text-sm text-muted-foreground mb-3 underline">
-                  Fermer
-                </button>
-                <CartSummary lines={lines} total={total} onRemove={removeLine} onUpdateQty={updateQty} onDownloadPDF={generatePDF} onSendWhatsApp={sendWhatsApp} />
+            <>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {/* Product selector */}
+              <div className="lg:col-span-2">
+                {/* Category filter */}
+                <div className="flex overflow-x-auto gap-2 mb-4 pb-1">
+                  <Badge
+                    variant={filterCat === "all" ? "default" : "outline"}
+                    className="cursor-pointer whitespace-nowrap"
+                    onClick={() => setFilterCat("all")}
+                  >
+                    Tous
+                  </Badge>
+                  {categories.map((c) => (
+                    <Badge
+                      key={c}
+                      variant={filterCat === c ? "default" : "outline"}
+                      className="cursor-pointer whitespace-nowrap"
+                      onClick={() => setFilterCat(c)}
+                    >
+                      {c}
+                    </Badge>
+                  ))}
+                </div>
+
+                {/* Product grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {filteredProducts.map((p) => {
+                    const qty = getQty(p.id);
+                    return (
+                      <Card
+                        key={p.id}
+                        className={`product-card ${qty > 0 ? "border-primary bg-primary/5 shadow-md" : "border-border"}`}
+                      >
+                        <CardContent className="p-4">
+                          <span className="text-[10px] font-semibold text-muted-foreground uppercase">{p.category}</span>
+                          <h3 className="font-bold text-sm mt-0.5">{p.name}</h3>
+                          <p className="text-primary font-bold text-lg mt-1">
+                            {formatEUR(p.prixEUR)}
+                            <span className="text-xs text-muted-foreground font-normal"> / {p.unite}</span>
+                          </p>
+                          <div className="mt-3">
+                            {qty === 0 ? (
+                              <Button size="sm" className="w-full" onClick={() => addProduct(p.id)}>
+                                <Plus size={16} /> Ajouter
+                              </Button>
+                            ) : (
+                              <div className="flex items-center gap-2">
+                                <Button variant="ghost" size="icon" className="h-9 w-9 bg-muted" onClick={() => updateQty(p.id, qty - 1)}>
+                                  <Minus size={16} />
+                                </Button>
+                                <Input
+                                  type="number"
+                                  min={0}
+                                  value={qty}
+                                  onChange={(e) => updateQty(p.id, parseInt(e.target.value) || 0)}
+                                  className="text-center font-bold h-9"
+                                />
+                                <Button size="icon" className="h-9 w-9" onClick={() => updateQty(p.id, qty + 1)}>
+                                  <Plus size={16} />
+                                </Button>
+                              </div>
+                            )}
+                          </div>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Cart — desktop */}
+              <div className="hidden lg:block">
+                <div className="sticky top-20">
+                  <CartSummary
+                    lines={lines}
+                    total={total}
+                    products={regionProducts}
+                    onRemove={removeLine}
+                    onUpdateQty={updateQty}
+                    onDownloadPDF={generatePDF}
+                    onSendWhatsApp={sendWhatsApp}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Mobile floating cart */}
+            {lines.length > 0 && (
+              <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t shadow-2xl p-4 z-50">
+                {!showCart ? (
+                  <Button size="lg" className="w-full" onClick={() => setShowCart(true)}>
+                    <ShoppingCart size={20} />
+                    Voir mon devis ({lineCount} article{lineCount > 1 ? "s" : ""}) — {formatEUR(total)}
+                  </Button>
+                ) : (
+                  <div>
+                    <button onClick={() => setShowCart(false)} className="text-sm text-muted-foreground mb-3 underline">
+                      Fermer
+                    </button>
+                    <CartSummary
+                      lines={lines}
+                      total={total}
+                      products={regionProducts}
+                      onRemove={removeLine}
+                      onUpdateQty={updateQty}
+                      onDownloadPDF={generatePDF}
+                      onSendWhatsApp={sendWhatsApp}
+                    />
+                  </div>
+                )}
               </div>
             )}
-          </div>
-        )}
 
-        {lines.length > 0 && <div className="lg:hidden h-24" />}
+            {lines.length > 0 && <div className="lg:hidden h-24" />}
+            </>
+            )}
+          </>
+        )}
       </section>
     </>
   );
 }
 
 function CartSummary({
-  lines, total, onRemove, onUpdateQty, onDownloadPDF, onSendWhatsApp,
+  lines, total, products, onRemove, onUpdateQty, onDownloadPDF, onSendWhatsApp,
 }: {
   lines: QuoteLine[];
   total: number;
+  products: QuoteProduct[];
   onRemove: (id: string) => void;
   onUpdateQty: (id: string, qty: number) => void;
   onDownloadPDF: () => void;
@@ -346,7 +483,7 @@ function CartSummary({
       <CardContent className="p-4 pt-0">
         <div className="space-y-2 max-h-64 overflow-y-auto mb-4">
           {lines.map((l) => {
-            const p = allQuoteProducts.find((pr) => pr.id === l.productId)!;
+            const p = products.find((pr) => pr.id === l.productId)!;
             return (
               <div key={l.productId} className="flex items-center gap-2 bg-white rounded-xl p-2.5 border border-border">
                 <div className="flex-1 min-w-0">

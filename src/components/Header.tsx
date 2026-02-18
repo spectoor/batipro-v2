@@ -97,7 +97,7 @@ export default function Header() {
                 </a>
               </Button>
               <a href="tel:+2693496065" className="text-center text-sm text-muted-foreground py-1">
-                +269 349 60 65 / +269 482 20 43
+                +269 349 60 65
               </a>
             </div>
           </div>
