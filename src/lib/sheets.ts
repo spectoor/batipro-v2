@@ -105,7 +105,7 @@ function parseCSV(csvText: string): string[][] {
 // --- Main fetch ---
 
 export async function fetchProducts(): Promise<ProductData> {
-  const response = await fetch(CSV_URL);
+  const response = await fetch(CSV_URL, { next: { revalidate: 600 } });
   if (!response.ok) {
     throw new Error(`Failed to fetch CSV: ${response.status}`);
   }
