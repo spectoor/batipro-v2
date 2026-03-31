@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { fetchProducts } from "@/lib/sheets";
 
-export const revalidate = 3600; // 1h cache
+export const revalidate = 600; // 10 minutes
 
 export async function GET() {
   try {
