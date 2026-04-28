@@ -40,11 +40,11 @@ const steps = [
 ];
 
 const ribInfo = {
-  titulaire: "BATIPRO & CO",
-  banque: "Banque Fédérale de Commerce (BFC)",
-  iban: "KM46 0000 6000 0106 5973 2300 025",
-  bic: "BFCKKMKM",
-  agence: "Moroni, Grande Comore",
+  titulaire: "Batipro&Co France Trade Consulting",
+  banque: "Qonto (Olinda SAS)",
+  iban: "FR76 1695 8000 0167 2682 6418 939",
+  bic: "QNTOFRP1XXX",
+  agence: "Paris, FRANCE",
 };
 
 export default function ContactPage() {

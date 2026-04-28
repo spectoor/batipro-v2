@@ -65,11 +65,45 @@ export const metadata: Metadata = {
   },
 };
 
+const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "Batipro & Co",
+  url: siteUrl,
+  logo: `${siteUrl}/assets/logo-batipro.png`,
+  foundingDate: "2013-10-01",
+  founder: { "@type": "Person", name: "Fahar Aboudou" },
+  contactPoint: [
+    {
+      "@type": "ContactPoint",
+      telephone: "+269-349-60-65",
+      contactType: "customer service",
+      areaServed: "KM",
+      availableLanguage: ["French", "Arabic"],
+    },
+    {
+      "@type": "ContactPoint",
+      telephone: "+33-614-44-35-57",
+      contactType: "customer service",
+      areaServed: "FR",
+      availableLanguage: "French",
+    },
+  ],
+  sameAs: [
+    "https://www.facebook.com/batiproandco",
+    "https://www.instagram.com/batiproandco",
+  ],
+};
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr">
       <head>
         <meta name="apple-mobile-web-app-title" content="Batipro" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+        />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link

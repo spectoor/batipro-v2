@@ -58,17 +58,60 @@ const engagements = [
   { icon: <HardHat size={22} />, title: "Expertise locale", desc: "Plus de 10 ans d'expérience sur le marché comorien" },
 ];
 
+const faqItems = [
+  {
+    question: "Comment commander des matériaux de construction aux Comores depuis la France ?",
+    answer:
+      "Batipro & Co propose un service dédié à la diaspora comorienne. Vous pouvez commander en ligne ou par WhatsApp, payer par virement bancaire depuis la France ou l'Europe, et vos matériaux seront livrés directement sur votre chantier en Grande Comore.",
+  },
+  {
+    question: "Quels matériaux de construction vendez-vous aux Comores ?",
+    answer:
+      "Batipro & Co vend une gamme complète de matériaux de gros œuvre : ciment, fer à béton, sable, graviers, agglos (parpaings de 10, 15 et 20 cm), bois, contreplaqué et outillage. L'entreprise fabrique également ses propres briques et parpaings.",
+  },
+  {
+    question: "Quel est le délai de livraison aux Comores ?",
+    answer:
+      "La livraison est assurée en 24h pour Moroni et les alentours, et en 48h pour les autres régions de Grande Comore. Batipro & Co couvre plus de 15 régions sur l'île.",
+  },
+  {
+    question: "Peut-on payer en euros pour une livraison aux Comores ?",
+    answer:
+      "Oui, Batipro & Co accepte le paiement par virement bancaire en euros depuis la France ou tout autre pays européen. Les prix sont affichés en euros (EUR) et en francs comoriens (FC) sur le site.",
+  },
+  {
+    question: "Où est situé Batipro & Co ?",
+    answer:
+      "Batipro & Co est situé en face de la Ligue Arabe à Moroni, Grande Comore, Comores. L'entreprise est joignable au +269 349 60 65 (Comores) ou au 06 14 44 35 57 (France).",
+  },
+  {
+    question: "Comment obtenir un devis pour des matériaux de construction aux Comores ?",
+    answer:
+      "Vous pouvez obtenir un devis gratuit directement sur le site batiproandco.com grâce au configurateur de devis en ligne. Sélectionnez vos matériaux, choisissez votre région de livraison et téléchargez le devis en PDF ou envoyez-le par WhatsApp.",
+  },
+  {
+    question: "Batipro & Co livre-t-il dans toute la Grande Comore ?",
+    answer:
+      "Oui, Batipro & Co assure la livraison dans toute la Grande Comore, couvrant plus de 15 régions. Les tarifs de livraison varient selon la région et sont affichés directement sur la page des tarifs.",
+  },
+];
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "LocalBusiness",
   name: "Batipro & Co",
   description:
-    "Vente et livraison de matériaux de construction en Grande Comore. Ciment, fer, sable, graviers, agglos, bois.",
+    "Vente et livraison de matériaux de construction en Grande Comore. Ciment, fer, sable, graviers, agglos, bois. Service dédié à la diaspora comorienne en France et en Europe.",
   url: "https://www.batiproandco.com",
   logo: "https://www.batiproandco.com/assets/logo-batipro.png",
   image: "https://www.batiproandco.com/assets/logo-batipro.png",
   telephone: "+269 349 60 65",
   email: "contact@batiproandco.com",
+  foundingDate: "2013-10-01",
+  founder: {
+    "@type": "Person",
+    name: "Fahar Aboudou",
+  },
   address: {
     "@type": "PostalAddress",
     streetAddress: "En face Ligue Arabe",
@@ -88,10 +131,84 @@ const jsonLd = {
     closes: "18:00",
   },
   priceRange: "€€",
-  areaServed: {
-    "@type": "Place",
-    name: "Grande Comore",
+  currenciesAccepted: "EUR, KMF",
+  paymentAccepted: "Virement bancaire",
+  areaServed: [
+    { "@type": "Place", name: "Grande Comore" },
+    { "@type": "Place", name: "Moroni" },
+    { "@type": "Country", name: "Comoros" },
+  ],
+  sameAs: [
+    "https://www.facebook.com/batiproandco",
+    "https://www.instagram.com/batiproandco",
+  ],
+  hasOfferCatalog: {
+    "@type": "OfferCatalog",
+    name: "Matériaux de construction aux Comores",
+    itemListElement: [
+      {
+        "@type": "Offer",
+        itemOffered: {
+          "@type": "Product",
+          name: "Ciment",
+          description: "Ciment en sac pour la construction aux Comores",
+        },
+      },
+      {
+        "@type": "Offer",
+        itemOffered: {
+          "@type": "Product",
+          name: "Fer à béton",
+          description: "Barres de fer à béton pour structures en béton armé",
+        },
+      },
+      {
+        "@type": "Offer",
+        itemOffered: {
+          "@type": "Product",
+          name: "Sable",
+          description: "Sable de construction livré en Grande Comore",
+        },
+      },
+      {
+        "@type": "Offer",
+        itemOffered: {
+          "@type": "Product",
+          name: "Graviers",
+          description: "Graviers pour béton et fondations",
+        },
+      },
+      {
+        "@type": "Offer",
+        itemOffered: {
+          "@type": "Product",
+          name: "Agglos / Parpaings",
+          description: "Parpaings de 10, 15 et 20 cm fabriqués localement",
+        },
+      },
+      {
+        "@type": "Offer",
+        itemOffered: {
+          "@type": "Product",
+          name: "Bois et contreplaqué",
+          description: "Bois de construction et contreplaqué",
+        },
+      },
+    ],
   },
+};
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqItems.map((item) => ({
+    "@type": "Question",
+    name: item.question,
+    acceptedAnswer: {
+      "@type": "Answer",
+      text: item.answer,
+    },
+  })),
 };
 
 export default function Home() {
@@ -100,6 +217,10 @@ export default function Home() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
       {/* ========== HERO ========== */}
       <section className="hero-gradient text-white relative overflow-hidden">
@@ -289,6 +410,41 @@ export default function Home() {
               src="https://www.powr.io/powr.js?platform=hostinger"
               strategy="lazyOnload"
             />
+          </div>
+        </div>
+      </section>
+
+      {/* ========== FAQ ========== */}
+      <section className="py-16 md:py-24 bg-white">
+        <div className="max-w-4xl mx-auto px-4">
+          <div className="text-center mb-12">
+            <Badge variant="secondary" className="mb-4">FAQ</Badge>
+            <h2 className="text-3xl md:text-4xl font-black text-foreground">
+              Questions fréquentes
+            </h2>
+            <p className="text-muted-foreground mt-3">
+              Tout ce que vous devez savoir pour commander vos matériaux aux Comores
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            {faqItems.map((item) => (
+              <details
+                key={item.question}
+                className="group border border-border rounded-xl overflow-hidden"
+              >
+                <summary className="flex items-center justify-between gap-4 px-6 py-4 font-semibold text-foreground cursor-pointer select-none list-none hover:bg-muted transition-colors">
+                  <span>{item.question}</span>
+                  <ChevronRight
+                    size={18}
+                    className="flex-shrink-0 text-primary transition-transform group-open:rotate-90"
+                  />
+                </summary>
+                <div className="px-6 pb-5 pt-1 text-muted-foreground leading-relaxed text-sm">
+                  {item.answer}
+                </div>
+              </details>
+            ))}
           </div>
         </div>
       </section>
